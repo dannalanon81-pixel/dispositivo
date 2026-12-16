@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b45">
+  <title>Comprobación de dispositivo</title>
+  <style>
+    :root{color-scheme:light;--ink:#17343a;--muted:#60777b;--bg:#f2f7f6;--accent:#176b70}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:22px}
+    main{width:min(100%,520px);background:white;border-radius:22px;padding:28px;box-shadow:0 12px 40px #16383b18}
+    h1{font-size:1.55rem;margin:0 0 10px}p{line-height:1.55;color:var(--muted)}button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:650;font-size:1rem;padding:14px 18px;width:100%;cursor:pointer;margin-top:10px}
+    button:focus-visible{outline:3px solid #8bc7c5;outline-offset:3px}.notice{background:#eef6f5;padding:14px;border-radius:12px;font-size:.92rem}
+    dl{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0}dt{font-size:.8rem;color:var(--muted)}dd{margin:3px 0 0;font-weight:650;overflow-wrap:anywhere}.item{padding:12px;border:1px solid #e3ecea;border-radius:12px}
+    #result{display:none}small{display:block;margin-top:16px;color:var(--muted);line-height:1.5}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Comprobación de dispositivo</h1>
+  <p>Esta página puede mostrar algunos datos técnicos básicos del dispositivo que estás usando.</p>
+  <div class="notice"><strong>Tu privacidad:</strong> solo se consultarán los datos técnicos cuando pulses el botón. La información se mostrará en esta pantalla; esta página no la envía ni la guarda en ningún servidor.</div>
+  <button id="consent">Acepto y ver mis datos técnicos</button>
+  <section id="result" aria-live="polite">
+    <h2>Datos disponibles</h2>
+    <dl>
+      <div class="item"><dt>Marca / fabricante (si se puede detectar)</dt><dd id="brand">—</dd></div>
+      <div class="item"><dt>Modelo (si el navegador lo permite)</dt><dd id="model">—</dd></div>
+      <div class="item"><dt>Sistema / plataforma</dt><dd id="os">—</dd></div>
+      <div class="item"><dt>Navegador (dato aproximado)</dt><dd id="browser">—</dd></div>
+    </dl>
+    <p id="limit"></p>
+  </section>
+  <small>Nota: algunos navegadores ocultan la marca y el modelo exactos. Los datos pueden ser incompletos o modificados, por lo que no sirven para verificar la identidad de una persona.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('consent').addEventListener('click',()=>{
+  const ua=navigator.userAgent||'';
+  const data=navigator.userAgentData;
+  let brand='No disponible', model='No disponible', os=navigator.platform||'No disponible';
+  if(data){
+    brand=(data.brands||[]).map(x=>x.brand).filter(Boolean).join(', ')||'No disponible';
+    os=data.platform||os;
+  } else if(/iPhone/.test(ua)){brand='Apple';model='iPhone (modelo exacto no expuesto por el navegador)';os='iOS';}
+  else if(/iPad/.test(ua)){brand='Apple';model='iPad (modelo exacto no expuesto por el navegador)';os='iPadOS';}
+  else if(/Android/.test(ua)){
+    os='Android';
+    const m=ua.match(/;\s*([^;)]+)\s+Build\//i);
+    if(m) model=m[1].trim();
+    if(/Samsung|SM-|Galaxy/i.test(ua+' '+model)) brand='Samsung (posible)';
+    else if(/Pixel/i.test(ua+' '+model)) brand='Google (posible)';
+    else brand='Android; fabricante no confirmado';
+  }
+  let browser='No identificado';
+  if(/Edg\//.test(ua))browser='Microsoft Edge';
+  else if(/CriOS\//.test(ua))browser='Chrome para iOS';
+  else if(/Chrome\//.test(ua))browser='Google Chrome';
+  else if(/Firefox\//.test(ua)||/FxiOS\//.test(ua))browser='Firefox';
+  else if(/Safari\//.test(ua))browser='Safari';
+  $('brand').textContent=brand;$('model').textContent=model;$('os').textContent=os;$('browser').textContent=browser;
+  $('limit').textContent='El navegador puede ocultar o simplificar estos datos. En particular, el modelo exacto no siempre está disponible.';
+  $('result').style.display='block';$('consent').textContent='Datos técnicos mostrados';$('consent').disabled=true;
+});
+</script>
+</body>
+</html>
